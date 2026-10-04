@@ -82,7 +82,7 @@ static void checkMoreTimeThan(double moreTime , double lessTime){
 }
 
 /**********************************************************************/
-static void FindCON(double r[3], double v[3], double CON[3][3]){
+void FindCON(double r[3], double v[3], double CON[3][3]){
     double L1[3],L2[3],L3[3],m,h[3],rr,hh;
     long i;
 

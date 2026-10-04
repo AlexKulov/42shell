@@ -102,14 +102,14 @@ long crossEarthSurface(double PosN[3], double DirN[3], double PosE[3]){
 }
 
 long lagLngPointing(struct SCType *S, double axisB[3],
-                    double * lat, double * lng){
+                    double * latDeg, double * lngDeg){
     double axisN[3] = {0};
     QTxV(S->B[0].qn,axisB, axisN); //- перевод из ССК в ИСК
     UNITV(axisN);
     double surfacePosN[3] = {0};
     if(crossEarthSurface(S->PosN, axisN, surfacePosN)){
         double alt[1] = {0};
-        ECIToWGS84(surfacePosN, lat, lng, alt);
+        ECIToWGS84(surfacePosN, latDeg, lngDeg, alt);
         return 1;
     }
     return 0;

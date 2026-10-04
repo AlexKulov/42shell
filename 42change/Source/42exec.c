@@ -394,6 +394,7 @@ long SimStep(void)
                InitSPSModel(S->Label);
             }
          }
+         //CommLinkPerformance(); /* 42commLink */
          //Report();  /* File Output */
          initExtReport();
       }
@@ -430,6 +431,7 @@ long SimStep(void)
             PartitionForces(S); /* Orbit-affecting and "internal" */
          }
       }
+      //CommLinkPerformance(); /* 42commLink */
       //Report();  /* File Output */
       ExtReport();
 

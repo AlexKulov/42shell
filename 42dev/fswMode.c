@@ -8,6 +8,7 @@
 #include "42.h"
 #include "fswAlg.h"
 #include "fswMode.h"
+#include "shHeaders.h"
 
 extern void GyroProcessing(struct AcType *AC);
 extern void StarTrackerProcessing(struct AcType *AC);
@@ -390,71 +391,125 @@ void NadirSunMode(struct SCType *S){
 /**********************************************************************/
 /**********************************************************************/
 /*                    Pointing Orientation                            */
+static PointingOrientationType * FswPointingOrientation = NULL;
+
+void ZeroV(double v[3]){
+    v[0] = 0;
+    v[1] = 0;
+    v[2] = 0;
+}
+
+PointingOrientationType * SC2PointingOrientation(struct SCType *S){
+    for(int i=0;i<Nsc && FswPointingOrientation;i++)
+        if(FswPointingOrientation[i].S == S){
+            return &FswPointingOrientation[i];
+        }
+    return NULL;
+}
+
+static void earthW2LngLatAlt(double W[3], double *LngDeg,
+                 double *LatDeg, double *AltKm){
+    double r, rxy;
+    r   = sqrt(W[0]*W[0] + W[1]*W[1] + W[2]*W[2]);
+    rxy = sqrt(W[0]*W[0] + W[1]*W[1]);
+
+    *LngDeg = atan2(W[1], W[0]) * R2D;   /* R2D = 180/π */
+    *LatDeg = atan2(W[2], rxy)  * R2D;
+    *AltKm  = (r - World[EARTH].rad)/1000.;
+}
+
 void PointOrientation(struct SCType *S)
 {
-    struct AcType *AC;
-    struct CmdType *Cmd;
     long i;
+    static double mainBodyAxis[3] = {1,0,0};
+    static double pVecW[3] = {1,0,0};
 
-    AC = &S->AC;
-    Cmd = &AC->Cmd;
+    if (!FswPointingOrientation){
+         FswPointingOrientation =
+            (PointingOrientationType *) calloc(Nsc,sizeof(PointingOrientationType));
+        for(int i=0;i<Nsc;i++){
+            FswPointingOrientation[i].Init = 1;
+            FswPointingOrientation[i].S = &SC[i];
+        }
+    }
 
-    static double kw[3] = {0.5,0.5,0.5};
-    static double ka[3] = {0.01,0.01,0.01};
-    static double lat = 0, lng = 0, alt = 0;
-    static long Init = 1;
-    if (Init){
-        Init = 0;
-        lat = -2.5, lng = 140.71, alt = 1; //Джаяпура
+    PointingOrientationType *
+    fswContext = SC2PointingOrientation(S);
+    struct AcType *AC = &S->AC;
+    if(!fswContext)
+        return;
+    if(fswContext->Init){
+        fswContext->Init = 0;
+        struct CmdType *Cmd = &AC->Cmd;
+        //init koef PointOrientation or test mode
         for(i=0;i<3;i++){
             FindPDGains(AC->MOI[i][i],0.1,0.7,
-                        &kw[i],&ka[i]);
+                        &fswContext->kw[i], &fswContext->ka[i]);
         }
         /* Chek sensors and actuators */
         if(AC->Nst == 0 || AC->Ngps==0 || AC->Ngyro<3){
             printf("PointOrientation: check SC sensors, Nst=%li, Ngps=%li, Ngyro=%li\n",
                    AC->Nst, AC->Ngps, AC->Ngyro);
         }
+        if(Cmd->Parm           == PARM_VECTORS &&      Cmd->PriVec.Mode == CMD_TARGET &&
+           Cmd->PriVec.TrgType == TARGET_WORLD && MAGV(Cmd->PriVec.W)>0){
+            for(i=0;i<3;i++){
+                mainBodyAxis[i] = Cmd->PriVec.R[i];
+                pVecW[i] = Cmd->PriVec.W[i];
+            }
+            /*For Elipsoid precision*/
+            double LngDeg=0, LatDeg=0, AltKm=0;
+            earthW2LngLatAlt(pVecW, &LngDeg, &LatDeg, &AltKm);
+            WGS84ToECEF(LngDeg*D2R, LatDeg*D2R, AltKm*1000.0, pVecW);
+        }
+        else{
+            printf("Warning! Test PointOrientation to Jayapura!\n");
+            //lat = -2.5, lng = 140.71, alt = 1; //Джаяпура
+            WGS84ToECEF(-2.5*D2R, 140.71*D2R, 1000.0, pVecW);
+            ZeroV(mainBodyAxis);
+            mainBodyAxis[1]=1;
+        }
     }
+
+    double kw[3] = {fswContext->kw[0],
+                    fswContext->kw[1],
+                    fswContext->kw[2]};
+    double ka[3] = {fswContext->ka[0],
+                    fswContext->ka[1],
+                    fswContext->ka[2]};
     /* .. Sensor Processing */
     GyroProcessing(AC);
     GpsProcessing(AC);
     StarTrackerProcessing(AC);
 
     /* Form attitude error signals */
-    static long isFeakLvlhForTest = FALSE;
-    if(isFeakLvlhForTest){
-        lat = R2D*S->GPS[0].WgsLat;
-        lng = R2D*S->GPS[0].WgsLng;
-    }
 
     double wref[3] ={0,0,0};
     double dwref[3]={0,0,0};
-    double nref[3] ={0,0,0};
     double eartPointN[3] = {0};
-    WSG84ToECI(lat, lng, alt, eartPointN);
-    FindNWref(S->PosN, S->VelN, eartPointN, nref, wref, dwref);
+    //WSG84ToECI(lat, lng, alt, eartPointN);
+    VxM(pVecW, World[EARTH].CWN,eartPointN);
 
-    QxV(S->B[0].qn,wref,Cmd->wrn);//D*wref
+    FindNWref(S->PosN, S->VelN, eartPointN, fswContext->pVecN, wref, dwref);
+    QxV(S->B[0].qn,wref,fswContext->wrn);//D*wref
     double werr[3];
     for(i=0;i<3;i++)
-        werr[i] = AC->wbn[i] - Cmd->wrn[i];
+        werr[i] = AC->wbn[i] - fswContext->wrn[i];
 
     double tempV[3];
     double wJw[3];
     MxV(AC->MOI,AC->wbn,tempV);
     VxV(AC->wbn,tempV,wJw);
     double Jwexwr[3];
-    VxV(werr,Cmd->wrn,tempV);
+    VxV(werr,fswContext->wrn,tempV);
     MxV(AC->MOI,tempV,Jwexwr);
 
     double Jdwr[3];
     QxV(S->B[0].qn,dwref,tempV);//D*dwref
     MxV(AC->MOI,tempV,Jdwr);
     double nrxYb[3];
-    double Yb[3] = {0,0,-1};
-    QxV(S->B[0].qn,nref,tempV); //D*nref
-    VxV(tempV,Yb,nrxYb);
+    QxV(S->B[0].qn,fswContext->pVecN,tempV); //D*nref
+    VxV(tempV,mainBodyAxis,nrxYb);
 
     for(i=0;i<3;i++)
         AC->Tcmd[i] = wJw[i]-Jwexwr[i]+Jdwr[i]-kw[i]*werr[i]-ka[i]*nrxYb[i];
@@ -463,7 +518,7 @@ void PointOrientation(struct SCType *S)
 
     for(i=0;i<3;i++)
         modeAng[i] = 0;
-    modeAng[0] = angEarthPointNegAxis(S,eartPointN,Yb) * R2D; //rad
+    modeAng[0] = angEarthPointNegAxis(S,eartPointN,fswContext->pVecN) * R2D; //rad
 
     #if 0
     double Herr[3]={0};

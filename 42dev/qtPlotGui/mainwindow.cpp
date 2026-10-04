@@ -173,14 +173,21 @@ void ToPlot(double SimTime){
             extUi->Plot22->graph(0)->addData(SimTime, magVelN1);
             extUi->Plot22->graph(1)->addData(SimTime, magVelN0);
         }
-        else if(true){
+        else if(false){
             extUi->Plot22->graph(0)->addData(SimTime, modeAng[2]);
+        }
+        else if(true){
+            double latDeg = 0, lngDeg = 0;
+            static double axisB[3] = {0,-1,0};
+            lagLngPointing(&SC[0], axisB, &latDeg, &lngDeg);
+            extUi->Plot22->graph(0)->addData(SimTime, latDeg);
+            extUi->Plot22->graph(1)->addData(SimTime, lngDeg);
         }
 
         extUi->Plot22->rescaleAxes();
         extUi->Plot22->replot();
 
-        if(true){
+        if(false){
             double fuelMassa = getThrsFuel(&SC[0],0);
             extUi->Plot31->graph(0)->addData(SimTime, fuelMassa);
             extUi->Plot31->rescaleAxes();
