@@ -429,6 +429,7 @@ void PointOrientation(struct SCType *S)
             (PointingOrientationType *) calloc(Nsc,sizeof(PointingOrientationType));
         for(int i=0;i<Nsc;i++){
             FswPointingOrientation[i].Init = 1;
+            FswPointingOrientation[i].pointInit = 1;
             FswPointingOrientation[i].S = &SC[i];
         }
     }
@@ -436,11 +437,9 @@ void PointOrientation(struct SCType *S)
     PointingOrientationType *
     fswContext = SC2PointingOrientation(S);
     struct AcType *AC = &S->AC;
-    if(!fswContext)
-        return;
+
     if(fswContext->Init){
         fswContext->Init = 0;
-        struct CmdType *Cmd = &AC->Cmd;
         //init koef PointOrientation or test mode
         for(i=0;i<3;i++){
             FindPDGains(AC->MOI[i][i],0.1,0.7,
@@ -451,8 +450,18 @@ void PointOrientation(struct SCType *S)
             printf("PointOrientation: check SC sensors, Nst=%li, Ngps=%li, Ngyro=%li\n",
                    AC->Nst, AC->Ngps, AC->Ngyro);
         }
+    }
+
+    struct CmdType *Cmd = &AC->Cmd;
+    if(Cmd->Parm == PARM_VECTORS){
+        fswContext->pointInit = 1;
+    }
+
+    if(fswContext->pointInit){
+        fswContext->pointInit = 0;
+
         if(Cmd->Parm           == PARM_VECTORS &&      Cmd->PriVec.Mode == CMD_TARGET &&
-           Cmd->PriVec.TrgType == TARGET_WORLD && MAGV(Cmd->PriVec.W)>0){
+            Cmd->PriVec.TrgType == TARGET_WORLD && MAGV(Cmd->PriVec.W)>0){
             for(i=0;i<3;i++){
                 mainBodyAxis[i] = Cmd->PriVec.R[i];
                 pVecW[i] = Cmd->PriVec.W[i];
@@ -460,7 +469,8 @@ void PointOrientation(struct SCType *S)
             /*For Elipsoid precision*/
             double LngDeg=0, LatDeg=0, AltKm=0;
             earthW2LngLatAlt(pVecW, &LngDeg, &LatDeg, &AltKm);
-            WGS84ToECEF(LngDeg*D2R, LatDeg*D2R, AltKm*1000.0, pVecW);
+            WGS84ToECEF(LatDeg*D2R, LngDeg*D2R, AltKm*1000.0, pVecW);
+            Cmd->Parm           = PARM_AXIS_SPIN;
         }
         else{
             printf("Warning! Test PointOrientation to Jayapura!\n");

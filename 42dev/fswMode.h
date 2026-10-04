@@ -13,6 +13,7 @@ typedef struct PointingOrientationType {
     double ka[3];
 
     /*~ Internal Variables ~*/
+    long pointInit;
     double pVecN[3];
     double wrn[3];
 }PointingOrientationType;

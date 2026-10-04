@@ -2,6 +2,7 @@
 0.0 SC[0] qrn = [0.0  0.0  0.0  1.0]
 299.0 Point SC[0].B[0] Primary Vector [0 1 0] at World[3] Lng = 140.71 deg, Lat = -2.5 deg, Alt = 1 km
 300.0 SC[0] FswTag = POINT_FSW
+3000. Point SC[0].B[0] Primary Vector [0 1 0] at GroundStation[0]
 EOF
 
 ##############################################################
