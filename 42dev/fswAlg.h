@@ -20,6 +20,8 @@ void ExcThrProcessing(struct AcType *AC, long FirstThr, long LastThr);
 
 long lagLngPointing(struct SCType *S, double axisB[3],
                     double * latDeg, double * lngDeg);
+void calcOrbAng(struct SCType *S, double COrbN[3][3],
+            long seq, double ang[3]);
 
 #ifdef __cplusplus
 }

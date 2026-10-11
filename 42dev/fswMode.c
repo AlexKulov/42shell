@@ -81,6 +81,7 @@ void EasyLvlhMode(struct SCType *S){
       struct AcThreeAxisCtrlType *C;
 
       AC = &S->AC;
+      struct CmdType *Cmd = &AC->Cmd;
       C = &AC->ThreeAxisCtrl;
 
       if (C->Init) {
@@ -91,6 +92,10 @@ void EasyLvlhMode(struct SCType *S){
             C->Hwcmd[i] = 0.0;
          }
          C->Kunl = 1.0E6;
+
+         Cmd->qrl[0] = 0; Cmd->qrl[1] = 0;
+         Cmd->qrl[2] = 0; Cmd->qrl[3] = 1;
+
          /* Chek sensors and actuators */
          if(AC->Nst == 0 || AC->Ngps==0 || AC->Ngyro<3){
              printf("EasyLvlhMode: check SC sensors, Nst=%li, Ngps=%li, Ngyro=%li\n",
@@ -108,13 +113,27 @@ void EasyLvlhMode(struct SCType *S){
       /* Find Attitude Command */
       FindCLN(AC->PosN,AC->VelN,CRN,wln);
       C2Q(CRN,qrn);
+      /* Add Cmd Ang */
+      if(Cmd->Parm == PARM_EULER_ANGLES) {
+          double CRL[3][3] = {0};
+          A2C(Cmd->RotSeq,Cmd->Ang[0],Cmd->Ang[1],Cmd->Ang[2],CRL);
+          if (Cmd->Frame == FRAME_L)
+              C2Q(CRL,Cmd->qrl);
+          Cmd->Parm = PARM_NONE;
+      }
+
+      double qln[4];
+      C2Q(CRN,qln);
+      QxQ(Cmd->qrl,qln,Cmd->qrn);
+      QxV(Cmd->qrn,S->wln,Cmd->wrn);
 
       /* Form Error Signals */
-      QxQT(AC->qbn,qrn,qbr);
+      QxQT(AC->qbn,Cmd->qrn,qbr);
       RECTIFYQ(qbr);
 
       double wlb[3]={0,0,0};
-      QxV(S->B[0].qn,wln,wlb);
+      //QxV(S->B[0].qn,wln,wlb);
+      QxV(S->B[0].qn,Cmd->wrn,wlb);
       /* PD Control */
       for(i=0;i<3;i++) {
           C->Tcmd[i] = -C->Kr[i]*(AC->wbn[i]-wlb[i])-C->Kp[i]*(2.0*qbr[i]);
@@ -493,6 +512,10 @@ void PointOrientation(struct SCType *S)
     StarTrackerProcessing(AC);
 
     /* Form attitude error signals */
+    static long isFeakLvlhForTest = FALSE;
+    if(isFeakLvlhForTest){
+        ZeroV(pVecW);
+    }
 
     double wref[3] ={0,0,0};
     double dwref[3]={0,0,0};
@@ -519,7 +542,8 @@ void PointOrientation(struct SCType *S)
     MxV(AC->MOI,tempV,Jdwr);
     double nrxYb[3];
     QxV(S->B[0].qn,fswContext->pVecN,tempV); //D*nref
-    VxV(tempV,mainBodyAxis,nrxYb);
+    //VxV(tempV,mainBodyAxis,nrxYb);
+    VxV(mainBodyAxis,tempV,nrxYb);
 
     for(i=0;i<3;i++)
         AC->Tcmd[i] = wJw[i]-Jwexwr[i]+Jdwr[i]-kw[i]*werr[i]-ka[i]*nrxYb[i];
@@ -529,6 +553,7 @@ void PointOrientation(struct SCType *S)
     for(i=0;i<3;i++)
         modeAng[i] = 0;
     modeAng[0] = angEarthPointNegAxis(S,eartPointN,fswContext->pVecN) * R2D; //rad
+    modeAng[0] = acos(VoV(tempV,mainBodyAxis)) * R2D;
 
     #if 0
     double Herr[3]={0};

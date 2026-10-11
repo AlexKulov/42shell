@@ -87,7 +87,14 @@ void ToPlot(double SimTime){
     PlotSampleCounter++;
     if(PlotSampleCounter>PlotMaxCounter){
         PlotSampleCounter = 0;
-        if(false){
+        if(true){
+            double KTR[3] = {0};
+            calcOrbAng(&SC[0], SC[0].CLN, 123, KTR);
+            extUi->Plot11->graph(0)->addData(SimTime,KTR[0]*R2D);
+            extUi->Plot11->graph(1)->addData(SimTime,KTR[1]*R2D);
+            extUi->Plot11->graph(2)->addData(SimTime,KTR[2]*R2D);
+        }
+        else if(false){
             static double angLimit = 180;
             modeAng[0] = Limit(modeAng[0], -angLimit, angLimit);
             extUi->Plot11->graph(0)->addData(SimTime,modeAng[0]);
@@ -97,15 +104,12 @@ void ToPlot(double SimTime){
             extUi->Plot11->graph(2)->addData(SimTime,modeAng[2]);
         }
         else if(true){
-            extUi->Plot11->graph(0)->addData(SimTime, modeAng[1]);
+            extUi->Plot11->graph(0)->addData(SimTime, modeAng[0]);
         }
         extUi->Plot11->rescaleAxes();
         extUi->Plot11->replot();
 
-        if(false){
-            extUi->Plot12->graph(0)->addData(SimTime, modeAng[1]);
-        }
-        else if(true){
+        if(true){
             extUi->Plot12->graph(0)->addData(SimTime,SC[0].B[0].wn[0] * R2D);
             extUi->Plot12->graph(1)->addData(SimTime,SC[0].B[0].wn[1] * R2D);
             extUi->Plot12->graph(2)->addData(SimTime,SC[0].B[0].wn[2] * R2D);
@@ -178,7 +182,7 @@ void ToPlot(double SimTime){
         }
         else if(true){
             double latDeg = 0, lngDeg = 0;
-            static double axisB[3] = {0,-1,0};
+            static double axisB[3] = {0,0,1};
             lagLngPointing(&SC[0], axisB, &latDeg, &lngDeg);
             extUi->Plot22->graph(0)->addData(SimTime, latDeg);
             extUi->Plot22->graph(1)->addData(SimTime, lngDeg);

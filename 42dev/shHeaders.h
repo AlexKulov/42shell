@@ -19,6 +19,8 @@
 #define RANDEZVOUS_FSW (337)
 #define NADIR_SUN_FSW (338)
 
+#define PARM_NONE (100)
+
 /* Modes for InterProcess Comm */
 #define IPC_CAN 9
 
