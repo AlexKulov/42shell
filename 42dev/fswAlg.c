@@ -127,17 +127,15 @@ long lagLngPointing(struct SCType *S, double axisB[3],
 /*                    Pointing Orientation                            */
 /* return radian */
 double angEarthPointNegAxis(struct SCType *S, double eartPointN[3], double bodyAxis[3]){
-    double  GoalYN[3];
+    double  GoalWrtN[3];
     long i;
     for(i=0;i<3;i++){
-        GoalYN[i] = eartPointN[i] - S->PosN[i];
+        GoalWrtN[i] = eartPointN[i] - S->PosN[i];
     }
-    double GoalYB[3];
-    QxV(S->B[0].qn,GoalYN,GoalYB); //- перевод из ИСК в ССК
-    UNITV(GoalYB);
-    for(i=0;i<3;i++)
-        bodyAxis[i] = -bodyAxis[i];
-    return acos(VoV(GoalYB,bodyAxis));
+    double GoalWrtB[3];
+    QxV(S->B[0].qn,GoalWrtN,GoalWrtB); //- перевод из ИСК в ССК
+    UNITV(GoalWrtB);
+    return acos(VoV(GoalWrtB,bodyAxis));
 }
 
 void FindNWref (double ScRi[3], const double ScVi[3], const double PointRi[3],
