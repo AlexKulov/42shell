@@ -162,17 +162,16 @@ void NadirMode(struct SCType *S){
     double qrn[4],qbr[4];
     long i;
     struct AcType *AC;
-    struct AcThreeAxisCtrlType *C;
+    struct AcCfsCtrlType *C;
 
     AC = &S->AC;
-    C = &AC->ThreeAxisCtrl;
+    C = &AC->CfsCtrl;
 
     if (C->Init) {
         C->Init = 0;
         for(i=0;i<3;i++) {
             FindPDGains(AC->MOI[i][i],0.1,0.7,
                         &C->Kr[i],&C->Kp[i]);
-            C->Hwcmd[i] = 0.0;
         }
         C->Kunl = 1.0E6;
         /* Chek sensors and actuators */
@@ -440,7 +439,7 @@ static void earthW2LngLatAlt(double W[3], double *LngDeg,
 void PointOrientation(struct SCType *S)
 {
     long i;
-    static double mainBodyAxis[3] = {1,0,0};
+    static double mainBodyAxis[3] = {0,0,0};
     static double pVecW[3] = {1,0,0};
 
     if (!FswPointingOrientation){
@@ -461,7 +460,7 @@ void PointOrientation(struct SCType *S)
         fswContext->Init = 0;
         //init koef PointOrientation or test mode
         for(i=0;i<3;i++){
-            FindPDGains(AC->MOI[i][i],0.1,0.7,
+            FindPDGains(AC->MOI[i][i],0.9,3.3,
                         &fswContext->kw[i], &fswContext->ka[i]);
         }
         /* Chek sensors and actuators */
@@ -552,8 +551,9 @@ void PointOrientation(struct SCType *S)
 
     for(i=0;i<3;i++)
         modeAng[i] = 0;
-    modeAng[0] = angEarthPointNegAxis(S,eartPointN,fswContext->pVecN) * R2D; //rad
+    //modeAng[0] = angEarthPointNegAxis(S,eartPointN,fswContext->pVecN) * R2D; //rad
     modeAng[0] = acos(VoV(tempV,mainBodyAxis)) * R2D;
+    modeAng[0] = angEarthPointNegAxis(S,eartPointN,mainBodyAxis) * R2D; //rad
 
     #if 0
     double Herr[3]={0};

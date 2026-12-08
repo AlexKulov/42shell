@@ -103,7 +103,7 @@ void ToPlot(double SimTime){
             modeAng[2] = Limit(modeAng[2], -angLimit, angLimit);
             extUi->Plot11->graph(2)->addData(SimTime,modeAng[2]);
         }
-        else if(true){
+        else if(false){
             extUi->Plot11->graph(0)->addData(SimTime, modeAng[0]);
         }
         extUi->Plot11->rescaleAxes();
@@ -138,12 +138,21 @@ void ToPlot(double SimTime){
                 if(SC[0].Nthr > 4)
                     extUi->Plot13->graph(3)->addData(SimTime,SC[0].Thr[4].F);
             }
-            else if(true){
+            else if(false){
                 if(fabs(tauSunMin)>100){
                     double sign = tauSunMin>0?1:-1;
                     tauSunMin = 100 * sign;
                 }
                 extUi->Plot13->graph(0)->addData(SimTime, tauSunMin);
+            }
+            else if(true){
+                static double angLimit = 179.2; // 1 gr
+                modeAng[0] = Limit(modeAng[0], -angLimit, angLimit);
+                extUi->Plot13->graph(0)->addData(SimTime,modeAng[0]);
+                modeAng[1] = Limit(modeAng[1], -angLimit, angLimit);
+                extUi->Plot13->graph(1)->addData(SimTime,modeAng[1]);
+                modeAng[2] = Limit(modeAng[2], -angLimit, angLimit);
+                extUi->Plot13->graph(2)->addData(SimTime,modeAng[2]);
             }
 
             extUi->Plot13->rescaleAxes();
