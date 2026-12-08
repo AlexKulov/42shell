@@ -12,7 +12,7 @@ extern void calculateScGsContact(void);
 extern long initScScContact(void);
 extern void calculateScScContact(void);*/
 
-
+extern void customReport(void);
 /*
  * Интерфейc с прекотом 42
  */
@@ -86,6 +86,7 @@ void ExtReport(void){
         calculateScGsContact();
     if(isScScPlanContactCalculate)
         calculateScScContact();*/
+    customReport();
 }
 
 #ifdef _CJSON_PLUS_

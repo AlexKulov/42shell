@@ -5,6 +5,20 @@
 extern "C" {
 #endif
 
+typedef struct PointingOrientationType {
+    long Init;
+    struct SCType *S;
+    /*~ Parameters ~*/
+    double kw[3];
+    double ka[3];
+
+    /*~ Internal Variables ~*/
+    long pointInit;
+    double pVecN[3];
+    double wrn[3];
+}PointingOrientationType;
+PointingOrientationType * SC2PointingOrientation(struct SCType *S);
+
 void EasySunMode(struct SCType *S);
 void EasyLvlhMode(struct SCType *S);
 void NadirMode(struct SCType *S);

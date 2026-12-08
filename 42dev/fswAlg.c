@@ -22,6 +22,13 @@ void SUMMV(const double a[3], const double b[3], double c[3]){
     c[2]=a[2]+b[2];
 }
 
+void calcOrbAng(struct SCType *S, double CON[3][3], long seq, double ang[3]){
+    double CBN[3][3] = {0};
+    Q2C(S->B[0].qn, CBN);
+    double CLB[3][3] = {0};
+    MxMT(CBN, CON, CLB);  // нужно транспонировать COrbN
+    C2A(seq, CLB, &ang[0], &ang[1], &ang[2]);
+}
 /********* lat, lng reference by degree ***************/
 static void ECIToWGS84(double PosN[3],
                 double * lat, double * lng, double * alt){
@@ -102,14 +109,14 @@ long crossEarthSurface(double PosN[3], double DirN[3], double PosE[3]){
 }
 
 long lagLngPointing(struct SCType *S, double axisB[3],
-                    double * lat, double * lng){
+                    double * latDeg, double * lngDeg){
     double axisN[3] = {0};
     QTxV(S->B[0].qn,axisB, axisN); //- перевод из ССК в ИСК
     UNITV(axisN);
     double surfacePosN[3] = {0};
     if(crossEarthSurface(S->PosN, axisN, surfacePosN)){
         double alt[1] = {0};
-        ECIToWGS84(surfacePosN, lat, lng, alt);
+        ECIToWGS84(surfacePosN, latDeg, lngDeg, alt);
         return 1;
     }
     return 0;

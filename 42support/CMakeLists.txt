@@ -25,6 +25,7 @@ include_directories(
 
 # Src file list
 set(BASE_SOURCES
+    #only 42 code
     ../42core/Kit/Source/dcmkit.c
     ../42core/Kit/Source/envkit.c
     ../42core/Kit/Source/fswkit.c
@@ -50,23 +51,27 @@ set(BASE_SOURCES
     ../42core/Source/42dynamics.c
     ../42core/Source/42fsw.c
     ../42core/Source/42cmd.c
+    ../42core/Source/42commlink.c
     ../42core/Source/AutoCode/TxRxIPC.c
     ../42core/Source/AutoCode/WriteAcToCsv.c
     ../42core/Source/AutoCode/WriteScToCsv.c
-    ../42dev/PSModel.c
-    ../42dev/SPSModel.c
-    ../42dev/fswAlg.c
-    ../42dev/fswMode.c
-    ../42dev/orbControl.c
+    #change 42 code for shell
     ../42change/Source/42init.c
     ../42change/Source/shActuators.c
     ../42change/Source/shFsw.c
     ../42change/Source/shIokit.c
     ../42change/Source/42exec.c
+    #only shell code
+    ../42dev/PSModel.c
+    ../42dev/SPSModel.c
+    ../42dev/fswAlg.c
+    ../42dev/fswMode.c
+    ../42dev/orbControl.c
     ../42dev/report+/Interface.c
     ../42dev/report+/ViewWindow.c
     ../42dev/report+/FlightData.c
     ../42dev/report+/Common.c
+    ../42dev/report+/customReport.c
 )
 
 # --------------------------------------------------------------

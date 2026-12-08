@@ -19,6 +19,7 @@ typedef enum {
     scScConnect = 2
 } connectType;
 long findCombinationNum(long Iobj1, long Iobj2, connectType type);
+void FindCON(double r[3], double v[3], double CON[3][3]);
 
 #ifdef _CJSON_PLUS_
 #include "cJSON.h"

@@ -37,7 +37,7 @@ static double * beginVwTime;
 static double * endVwTime;
 
 #define LABLE_SIZE (10)
-#define DIR_SIZE (20)
+#define DIR_SIZE (1000)
 typedef struct ViewWindows{
     char goalLabel[LABLE_SIZE];
     char scLabel[LABLE_SIZE];
@@ -48,7 +48,7 @@ typedef struct ViewWindows{
 }ViewWindows;
 static ViewWindows * vw;
 
-#define MAX_VW (100)
+#define MAX_VW (20)
 static uint8_t cntVw = 0;
 static ViewWindows * vwArrayTotal[MAX_VW];
 long * cntOut;
@@ -82,7 +82,7 @@ static void checkMoreTimeThan(double moreTime , double lessTime){
 }
 
 /**********************************************************************/
-static void FindCON(double r[3], double v[3], double CON[3][3]){
+void FindCON(double r[3], double v[3], double CON[3][3]){
     double L1[3],L2[3],L3[3],m,h[3],rr,hh;
     long i;
 
@@ -179,6 +179,7 @@ void calculateViewWindow(void){
             }
             else if(isTargetDirCalculate &&
                     isVisibleGoalByScPrev[num] && isVisibleGoalBySc[num]){
+                cntOut[num]++;
                 if(cntOut[num] >= maxCntOut){
                     static char frameName = 'L';
                     double CN[3][3] = {0};
@@ -202,8 +203,7 @@ void calculateViewWindow(void){
                     }
                     cntOut[num] = 0;
                 }
-                else
-                    cntOut[num]++;
+
             }//if(isTargetDirCalculate
             isVisibleGoalByScPrev[num]=isVisibleGoalBySc[num];
         }
