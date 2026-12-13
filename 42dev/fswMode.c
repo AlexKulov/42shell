@@ -17,7 +17,7 @@ extern void MagnetometerProcessing(struct AcType *AC);
 extern void WheelProcessing(struct AcType *AC);
 extern void GpsProcessing(struct AcType *AC);
 
-struct SunModeCtrlType {
+typedef struct SunModeCtrlType {
    /*~ Parameters ~*/
    double AngRateGain[3];
    double AngGain[3];
@@ -26,9 +26,54 @@ struct SunModeCtrlType {
    long Init;
    double fvb[3];
    double ArgUpr[3];
-};
+}SunModeCtrlType;
+
+typedef struct PointingOrientationType {
+    long InitPD;
+    struct SCType *S;
+    /*~ Parameters ~*/
+    double omega, dzetta; //=>kw=2Iωζ, ka=Iω²
+    double kw[3];
+    double ka[3];
+
+    /*~ Internal Variables ~*/
+    long pointInit;
+    double pVecN[3];
+    double wrn[3];
+}PointingOrientationType;
+
+PointingOrientationType * SC2PointingOrientation(struct SCType *S);
 
 static struct SunModeCtrlType C = {.Init=1};
+/**********************************************************************/
+long CustomCmdInterpreter(char CmdLine[512],double *CmdTime)
+{
+    long NewCmdProcessed = FALSE;
+    long Isc;
+    char response[80];
+    double omega = 0, dzetta = 0;
+
+    long nArg = sscanf(CmdLine,"%lf Set SC[%ld] PD-koef like oscillatory system ωn = %lf Hz, ζ = %lf",
+                       CmdTime,&Isc,&omega,&dzetta);
+    if (nArg == 4) {
+        NewCmdProcessed = TRUE;
+        PointingOrientationType * FswPointingOrientationSCi =
+        SC2PointingOrientation(&SC[Isc]);
+        if( FswPointingOrientationSCi){
+            FswPointingOrientationSCi->InitPD  =1;
+            FswPointingOrientationSCi->omega = omega;
+            FswPointingOrientationSCi->dzetta = dzetta;
+            if(SC[Isc].FswTag != POINT_FSW){
+                printf("Warning! SC[%ld].FswTag not POINT_FSW/n", Isc);
+            }
+        }
+        else{
+            printf("PD-koef not set, FswPointingOrientation[] not init/n");
+        }
+    }
+
+    return(NewCmdProcessed);
+}
 /**********************************************************************/
 double modeAng[3] = {0}; //degree
 /* for one axis mode does matter modeAng[0]
@@ -417,6 +462,18 @@ void ZeroV(double v[3]){
     v[2] = 0;
 }
 
+void getGoalVecN(PointingOrientationType * pointMode,
+                 double vecFromScToGoalN[3]){
+    vecFromScToGoalN[0] = -pointMode->pVecN[0];
+    vecFromScToGoalN[1] = -pointMode->pVecN[1];
+    vecFromScToGoalN[2] = -pointMode->pVecN[2];
+}
+
+long wasInitPointMode(PointingOrientationType * pointMode){
+    long Init = pointMode->InitPD && pointMode->pointInit;
+    return !Init;
+}
+
 PointingOrientationType * SC2PointingOrientation(struct SCType *S){
     for(int i=0;i<Nsc && FswPointingOrientation;i++)
         if(FswPointingOrientation[i].S == S){
@@ -446,9 +503,11 @@ void PointOrientation(struct SCType *S)
          FswPointingOrientation =
             (PointingOrientationType *) calloc(Nsc,sizeof(PointingOrientationType));
         for(int i=0;i<Nsc;i++){
-            FswPointingOrientation[i].Init = 1;
+            FswPointingOrientation[i].InitPD = 1;
             FswPointingOrientation[i].pointInit = 1;
             FswPointingOrientation[i].S = &SC[i];
+            FswPointingOrientation[i].omega = 0.1;
+            FswPointingOrientation[i].dzetta = 0.7;
         }
     }
 
@@ -456,11 +515,12 @@ void PointOrientation(struct SCType *S)
     fswContext = SC2PointingOrientation(S);
     struct AcType *AC = &S->AC;
 
-    if(fswContext->Init){
-        fswContext->Init = 0;
+    if(fswContext->InitPD){
+        fswContext->InitPD = 0;
         //init koef PointOrientation or test mode
         for(i=0;i<3;i++){
-            FindPDGains(AC->MOI[i][i],0.9,3.3,
+            FindPDGains(AC->MOI[i][i],
+                         fswContext->omega,  fswContext->dzetta,
                         &fswContext->kw[i], &fswContext->ka[i]);
         }
         /* Chek sensors and actuators */
@@ -541,7 +601,7 @@ void PointOrientation(struct SCType *S)
     MxV(AC->MOI,tempV,Jdwr);
     double nrxYb[3];
     QxV(S->B[0].qn,fswContext->pVecN,tempV); //D*nref
-    //VxV(tempV,mainBodyAxis,nrxYb);
+    //D*nref = -tempV => mainBodyAxis x tempV = nrxYb
     VxV(mainBodyAxis,tempV,nrxYb);
 
     for(i=0;i<3;i++)

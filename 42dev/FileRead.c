@@ -12,7 +12,10 @@
 /*    All Other Rights Reserved.                                      */
 
 
-#include "iokit.h"
+//#include "iokit.h"
+#include <stdio.h>
+#include <string.h>
+#include <errno.h>
 
 /* #ifdef __cplusplus
 ** namespace Kit {

@@ -138,6 +138,7 @@ double angEarthPointNegAxis(struct SCType *S, double eartPointN[3], double bodyA
     return acos(VoV(GoalWrtB,bodyAxis));
 }
 
+/* double nref[3] - from goal to SC */
 void FindNWref (double ScRi[3], const double ScVi[3], const double PointRi[3],
                       double nref[3], double wref[3], double dwref[3])
 {

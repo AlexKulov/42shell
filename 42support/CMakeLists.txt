@@ -57,16 +57,17 @@ set(BASE_SOURCES
     ../42core/Source/AutoCode/WriteScToCsv.c
     #change 42 code for shell
     ../42change/Source/42init.c
+    ../42change/Source/42exec.c
     ../42change/Source/shActuators.c
     ../42change/Source/shFsw.c
-    ../42change/Source/shIokit.c
-    ../42change/Source/42exec.c
+    ../42change/Source/shCmdInterpreter.c
     #only shell code
     ../42dev/PSModel.c
     ../42dev/SPSModel.c
     ../42dev/fswAlg.c
     ../42dev/fswMode.c
     ../42dev/orbControl.c
+    ../42dev/FileRead.c
     ../42dev/report+/Interface.c
     ../42dev/report+/ViewWindow.c
     ../42dev/report+/FlightData.c

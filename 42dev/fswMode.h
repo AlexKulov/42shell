@@ -5,19 +5,11 @@
 extern "C" {
 #endif
 
-typedef struct PointingOrientationType {
-    long Init;
-    struct SCType *S;
-    /*~ Parameters ~*/
-    double kw[3];
-    double ka[3];
-
-    /*~ Internal Variables ~*/
-    long pointInit;
-    double pVecN[3];
-    double wrn[3];
-}PointingOrientationType;
+typedef struct PointingOrientationType PointingOrientationType;
 PointingOrientationType * SC2PointingOrientation(struct SCType *S);
+void getGoalVecN(PointingOrientationType * pointMode,
+                 double vecFromScToGoalN[3]);
+long wasInitPointMode(PointingOrientationType * pointMode);
 
 void EasySunMode(struct SCType *S);
 void EasyLvlhMode(struct SCType *S);

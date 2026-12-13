@@ -360,6 +360,7 @@ static void shDynamics(struct SCType *S){
 
 extern void shFlightSoftWare(struct SCType *S);
 extern void shActuators(struct SCType *S);
+extern void shCmdInterpreter(void);
 extern void cubesatIPC(void);
 
 long SimStep(void)
@@ -403,7 +404,7 @@ long SimStep(void)
       ManageFlags();
 
       /* Read and Interpret Command Script File */
-      CmdInterpreter();
+      shCmdInterpreter();
 
       /* Update Dynamics to next Timestep */
       for(Isc=0;Isc<Nsc;Isc++) {
@@ -471,7 +472,7 @@ int exec(int argc,char **argv)
       SolveTime = 0.0;
 
       InitSim(argc,argv);
-      CmdInterpreter();
+      shCmdInterpreter();
 
       FILE * infile = FileRead(InOutPath,"Inp_IPC.txt");
       if(infile){

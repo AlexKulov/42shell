@@ -80,4 +80,6 @@ Event Eclipse Entry SC[%ld] Cmd Angles = [%lf %lf %lf] deg, Seq = %ld wrt %c Fra
 Event Eclipse Exit SC[%ld] Cmd Angles = [%lf %lf %lf] deg, Seq = %ld wrt %c Frame
    # %c is either N or L
 %lf Set SC[%ld] RampCoastGlide wc = %lf Hz, amax = %lf, vmax = %lf
+   # CustomCmdInterpreter
+%lf Set SC[%ld] PD-koef like oscillatory system ωn = %lf Hz, ζ = %lf
 %lf Spin SC[%ld] about Primary Vector at %lf deg/sec
