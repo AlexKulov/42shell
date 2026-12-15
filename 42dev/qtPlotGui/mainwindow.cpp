@@ -85,11 +85,16 @@ void ToPlot(double SimTime){
     static unsigned int PlotMaxCounter = 25;
 
     PlotSampleCounter++;
+
     if(PlotSampleCounter>PlotMaxCounter){
         PlotSampleCounter = 0;
+
+        static long isc = 1;
+        if(isc>=Nsc)isc = 0;
+
         if(true){
             double KTR[3] = {0};
-            calcOrbAng(&SC[0], SC[0].CLN, 123, KTR);
+            calcOrbAng(&SC[isc], SC[isc].CLN, 123, KTR);
             extUi->Plot11->graph(0)->addData(SimTime,KTR[0]*R2D);
             extUi->Plot11->graph(1)->addData(SimTime,KTR[1]*R2D);
             extUi->Plot11->graph(2)->addData(SimTime,KTR[2]*R2D);
@@ -110,33 +115,40 @@ void ToPlot(double SimTime){
         extUi->Plot11->replot();
 
         if(true){
-            extUi->Plot12->graph(0)->addData(SimTime,SC[0].B[0].wn[0] * R2D);
-            extUi->Plot12->graph(1)->addData(SimTime,SC[0].B[0].wn[1] * R2D);
-            extUi->Plot12->graph(2)->addData(SimTime,SC[0].B[0].wn[2] * R2D);
+            static double limitUp = -0.225;
+            static double limitDown = -0.245;
+            double wnDeg[3] = {
+                Limit(SC[isc].B[0].wn[0] * R2D,limitDown, limitUp),
+                Limit(SC[isc].B[0].wn[1] * R2D,limitDown, limitUp),
+                Limit(SC[isc].B[0].wn[2] * R2D,limitDown, limitUp)
+            };
+            extUi->Plot12->graph(0)->addData(SimTime, wnDeg[0]);
+            extUi->Plot12->graph(1)->addData(SimTime, wnDeg[1]);
+            extUi->Plot12->graph(2)->addData(SimTime, wnDeg[2]);
         }
         extUi->Plot12->rescaleAxes();
         extUi->Plot12->replot();
 
         if(true){
             if(false){
-                if(SC[0].Nw > 0)
-                    extUi->Plot13->graph(0)->addData(SimTime,SC[0].Whl[0].Trq);
-                if(SC[0].Nw > 1)
-                    extUi->Plot13->graph(1)->addData(SimTime,SC[0].Whl[1].Trq);
-                if(SC[0].Nw > 2)
-                    extUi->Plot13->graph(2)->addData(SimTime,SC[0].Whl[2].Trq);
-                if(SC[0].Nw > 3)
-                    extUi->Plot13->graph(3)->addData(SimTime,SC[0].Whl[3].Trq);
+                if(SC[isc].Nw > 0)
+                    extUi->Plot13->graph(0)->addData(SimTime,SC[isc].Whl[0].Trq);
+                if(SC[isc].Nw > 1)
+                    extUi->Plot13->graph(1)->addData(SimTime,SC[isc].Whl[1].Trq);
+                if(SC[isc].Nw > 2)
+                    extUi->Plot13->graph(2)->addData(SimTime,SC[isc].Whl[2].Trq);
+                if(SC[isc].Nw > 3)
+                    extUi->Plot13->graph(3)->addData(SimTime,SC[isc].Whl[3].Trq);
             }
             else if(false){
-                if(SC[0].Nthr > 0)
-                    extUi->Plot13->graph(0)->addData(SimTime,SC[0].Thr[0].F);
-                if(SC[0].Nthr > 1)
-                    extUi->Plot13->graph(1)->addData(SimTime,SC[0].Thr[1].F);
-                if(SC[0].Nthr > 2)
-                    extUi->Plot13->graph(2)->addData(SimTime,SC[0].Thr[2].F);
-                if(SC[0].Nthr > 4)
-                    extUi->Plot13->graph(3)->addData(SimTime,SC[0].Thr[4].F);
+                if(SC[isc].Nthr > 0)
+                    extUi->Plot13->graph(0)->addData(SimTime,SC[isc].Thr[0].F);
+                if(SC[isc].Nthr > 1)
+                    extUi->Plot13->graph(1)->addData(SimTime,SC[isc].Thr[1].F);
+                if(SC[isc].Nthr > 2)
+                    extUi->Plot13->graph(2)->addData(SimTime,SC[isc].Thr[2].F);
+                if(SC[isc].Nthr > 4)
+                    extUi->Plot13->graph(3)->addData(SimTime,SC[isc].Thr[4].F);
             }
             else if(false){
                 if(fabs(tauSunMin)>100){
@@ -146,7 +158,7 @@ void ToPlot(double SimTime){
                 extUi->Plot13->graph(0)->addData(SimTime, tauSunMin);
             }
             else if(true){
-                static double angLimit = 179.2; // 1 gr
+                static double angLimit = 5.2; // 1 gr
                 modeAng[0] = Limit(modeAng[0], -angLimit, angLimit);
                 extUi->Plot13->graph(0)->addData(SimTime,modeAng[0]);
                 modeAng[1] = Limit(modeAng[1], -angLimit, angLimit);
@@ -169,9 +181,9 @@ void ToPlot(double SimTime){
             extUi->Plot21->graph(1)->addData(SimTime, posN0/1000);
         }
         else if(true){
-            extUi->Plot21->graph(0)->addData(SimTime,SC[0].B[0].wn[0] * R2D);
-            extUi->Plot21->graph(1)->addData(SimTime,SC[0].B[0].wn[1] * R2D);
-            extUi->Plot21->graph(2)->addData(SimTime,SC[0].B[0].wn[2] * R2D);
+            extUi->Plot21->graph(0)->addData(SimTime,SC[isc].B[0].wn[0] * R2D);
+            extUi->Plot21->graph(1)->addData(SimTime,SC[isc].B[0].wn[1] * R2D);
+            extUi->Plot21->graph(2)->addData(SimTime,SC[isc].B[0].wn[2] * R2D);
         }
 
         extUi->Plot21->rescaleAxes();
@@ -192,7 +204,7 @@ void ToPlot(double SimTime){
         else if(true){
             double latDeg = 0, lngDeg = 0;
             static double axisB[3] = {0,0,1};
-            lagLngPointing(&SC[0], axisB, &latDeg, &lngDeg);
+            lagLngPointing(&SC[isc], axisB, &latDeg, &lngDeg);
             extUi->Plot22->graph(0)->addData(SimTime, latDeg);
             extUi->Plot22->graph(1)->addData(SimTime, lngDeg);
         }
@@ -201,7 +213,7 @@ void ToPlot(double SimTime){
         extUi->Plot22->replot();
 
         if(false){
-            double fuelMassa = getThrsFuel(&SC[0],0);
+            double fuelMassa = getThrsFuel(&SC[isc],0);
             extUi->Plot31->graph(0)->addData(SimTime, fuelMassa);
             extUi->Plot31->rescaleAxes();
             extUi->Plot31->replot();
@@ -209,7 +221,7 @@ void ToPlot(double SimTime){
 
         if(true){
             float batSOC[4];
-            long nBatSoc = getSpsSoc(&SC[0], batSOC);
+            long nBatSoc = getSpsSoc(&SC[isc], batSOC);
             if(nBatSoc>0)
                 extUi->Plot32->graph(0)->addData(SimTime, batSOC[0]);
             else

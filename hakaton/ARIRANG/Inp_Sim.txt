@@ -1,0 +1,79 @@
+<<<<<<<<<<<<<<<<<  42: The Mostly Harmless Simulator  >>>>>>>>>>>>>>>>>
+************************** Simulation Control **************************
+FAST                            !  Time Mode (FAST, REAL, EXTERNAL, or NOS3)
+2200.0     0.1                  !  Sim Duration, Step Size [sec]
+1.0                            !  File Output Interval [sec]
+0                               !  RNG Seed
+FALSE                            !  Graphics Front End?
+Inp_Cmd.txt                     !  Command Script File Name
+**************************  Reference Orbits  **************************
+3                               !  Number of Reference Orbits
+TRUE Orb_ARIRANG1.txt          !  Input file name for Orb 0          
+TRUE Orb_ARIRANG2.txt          !  Input file name for Orb 1
+TRUE Orb_ARIRANG3.txt          !  Input file name for Orb 2
+*****************************  Spacecraft  *****************************
+3                               !  Number of Spacecraft
+TRUE 0 SC_Simple1.txt         !  Existence, RefOrb, Input file for SC 0
+TRUE 1 SC_Simple2.txt         !  Existence, RefOrb, Input file for SC 1
+TRUE 2 SC_Simple3.txt         !  Existence, RefOrb, Input file for SC 2
+***************************** Environment  *****************************
+12 19 2026                      !  Date (UTC) (Month, Day, Year)
+11 00 00.00                      !  Time (UTC) (Hr,Min,Sec)
+37.0                            !  Leap Seconds (sec)
+USER                            !  F10.7, Ap (USER, NOMINAL or TWOSIGMA)
+230.0                           !  USER-provided F10.7
+100.0                           !  USER-provided Ap 
+IGRF                            !  Magfield (NONE,DIPOLE,IGRF)
+8   8                           !  IGRF Degree and Order (<=10)
+8   8                           !  Earth Gravity Model N and M (<=18)
+2   0                           !  Mars Gravity Model N and M (<=18)
+2   0                           !  Luna Gravity Model N and M (<=18)
+FALSE   FALSE                   !  Aerodynamic Forces & Torques (Shadows)
+FALSE                           !  Gravity Gradient Torques
+FALSE   FALSE                   !  Solar Pressure Forces & Torques (Shadows)
+FALSE                           !  Residual Magnetic Moment Torques
+FALSE                           !  Gravity Perturbation Forces
+FALSE                           !  Thruster Plume Forces & Torques
+FALSE                           !  Contact Forces and Torques
+FALSE                           !  CFD Slosh Forces and Torques
+FALSE                           !  Albedo Effect on CSS Measurements
+FALSE                           !  Output Environmental Torques to Files
+********************* Celestial Bodies of Interest *********************
+MEAN                            !  Ephem Option (MEAN, DE430, DE440)
+TRUE                            !  Mercury
+TRUE                            !  Venus
+TRUE                            !  Earth and Luna
+TRUE                            !  Mars and its moons
+TRUE                            !  Jupiter and its moons
+TRUE                            !  Saturn and its moons
+TRUE                            !  Uranus and its moons
+TRUE                            !  Neptune and its moons
+TRUE                            !  Pluto and its moons
+FALSE                           !  Asteroids and Comets
+***************** Lagrange Point Systems of Interest ******************
+TRUE                            !  Earth-Moon
+FALSE                           !  Sun-Earth
+FALSE                           !  Sun-Jupiter
+************************* Ground Stations ***************************
+21                                           ! Number of Ground Stations
+TRUE  EARTH  -109.0  -27.0  "Pashi"          ! Exists, World, Lng, Lat, Label
+TRUE  EARTH  30.0   60.0   "St. Petersburg" ! Exists, World, Lng, Lat, Label
+TRUE  EARTH  20.0   55.0   "Kaliningrad"    ! Exists, World, Lng, Lat, Label
+TRUE  EARTH  39.0   52.0   "Voronezh"       ! Exists, World, Lng, Lat, Label
+TRUE  EARTH  12.0   48.0   "Munich"         ! Exists, World, Lng, Lat, Label
+TRUE  EARTH  33.0   40.0   "Ankara"         ! Exists, World, Lng, Lat, Label
+TRUE  EARTH  -77.0  39.0   "Washington"     ! Exists, World, Lng, Lat, Label
+TRUE  EARTH  140.0  36.0   "Tokyo"          ! Exists, World, Lng, Lat, Label
+TRUE  EARTH  48.0  -19.0   "Antananarivo"   ! Exists, World, Lng, Lat, Label
+TRUE  EARTH  31.0   50.0   "Kyiv"           ! Exists, World, Lng, Lat, Label
+TRUE  EARTH  31.0   52.0   "Gomel"          ! Exists, World, Lng, Lat, Label
+TRUE  EARTH  28.0   54.0   "Minsk"          ! Exists, World, Lng, Lat, Label
+TRUE  EARTH  25.0   60.0   "Helsinki"       ! Exists, World, Lng, Lat, Label
+TRUE  EARTH  12.0   42.0   "Rome"           ! Exists, World, Lng, Lat, Label
+TRUE  EARTH  2.0    49.0   "Paris"          ! Exists, World, Lng, Lat, Label
+TRUE  EARTH  -4.0   40.0   "Madrid"         ! Exists, World, Lng, Lat, Label
+TRUE  EARTH  13.0   53.0   "Berlin"         ! Exists, World, Lng, Lat, Label
+TRUE  EARTH  13.0   56.0   "Copenhagen"     ! Exists, World, Lng, Lat, Label
+TRUE  EARTH  -2.0   53.0   "Manchester"     ! Exists, World, Lng, Lat, Label
+TRUE  EARTH  11.0   60.0   "Oslo"           ! Exists, World, Lng, Lat, Label
+TRUE  EARTH  16.0   48.0   "Vienna"         ! Exists, World, Lng, Lat, Label

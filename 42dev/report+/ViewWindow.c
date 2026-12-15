@@ -36,7 +36,7 @@ static BOOL * isVisibleGoalByScPrev;
 static double * beginVwTime;
 static double * endVwTime;
 
-#define LABLE_SIZE (10)
+#define LABLE_SIZE (20)
 #define DIR_SIZE (1000)
 typedef struct ViewWindows{
     char goalLabel[LABLE_SIZE];
