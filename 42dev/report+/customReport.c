@@ -12,6 +12,7 @@ void customReport(void){
     static FILE ** wbnFiles      = NULL;
     static FILE ** latlngFiles   = NULL;
     static FILE ** orbAngFiles   = NULL;
+    static FILE ** gpsFiles      = NULL;
 
     double bodyAxisInFindFrame[3] = {1,0,0};
     double pVecInFindFrame[3] = {1,0,0};
@@ -26,6 +27,7 @@ void customReport(void){
         wbnFiles         = (FILE **) calloc(Nsc, sizeof(FILE *));
         latlngFiles      = (FILE **) calloc(Nsc, sizeof(FILE *));
         orbAngFiles      = (FILE **) calloc(Nsc, sizeof(FILE *));
+        gpsFiles         = (FILE **) calloc(Nsc, sizeof(FILE *));
 
         char filename[80];
         for (int i = 0; i < Nsc; i++) {
@@ -43,6 +45,9 @@ void customReport(void){
 
             sprintf(filename, "orbAng_SC%d.42", i);
             orbAngFiles[i] = FileOpen(InOutPath, filename, "w");
+
+            sprintf(filename, "gps_SC%d.42", i);
+            gpsFiles[i] = FileOpen(InOutPath, filename, "w");
         }
     }
 
@@ -55,7 +60,6 @@ void customReport(void){
             double CN[3][3] = {{SC[0].CLN[0][0],SC[0].CLN[0][1],SC[0].CLN[0][2]},
                                {SC[0].CLN[1][0],SC[0].CLN[1][1],SC[0].CLN[1][2]},
                                {SC[0].CLN[2][0],SC[0].CLN[2][1],SC[0].CLN[2][2]}};
-
             if(frameName == 'O'){
                 FindCON(SC[0].PosN,SC[i].VelN, CN);
             }
@@ -71,8 +75,8 @@ void customReport(void){
             if(pointMode && wasInitPointMode(pointMode)){
                 getGoalVecN(pointMode, vecFromScToGoalN);
                 MxV(CN, vecFromScToGoalN, pVecInFindFrame);
-                lagLngPointing(&SC[i], SC[i].AC.Cmd.PriVec.R, &latDeg, &lngDeg);
             }
+            lagLngPointing(&SC[i], SC[i].AC.Cmd.PriVec.R, &latDeg, &lngDeg);
             double orbAng[3] = {0};
             calcOrbAng(&SC[i], CN, 123, orbAng);
             /* --- 3. Запись в файлы (одна строка за вызов) --- */
@@ -98,6 +102,13 @@ void customReport(void){
 
             fprintf(orbAngFiles[i], "%lf %lf %lf %lf\n",  unixTime,
                     orbAng[0], orbAng[1], orbAng[2]);
+
+            if(SC[i].GPS){
+                fprintf(gpsFiles[i], "%lf %lf %lf %lf\n",  unixTime,
+                    SC[i].GPS[0].Lat*R2D,
+                    SC[i].GPS[0].Lng*R2D,
+                    SC[i].GPS[0].Alt);
+            }
         }
     }
 
@@ -107,6 +118,8 @@ void customReport(void){
             if (pVecFiles[i])     fclose(pVecFiles[i]);
             if (wbnFiles[i])      fclose(wbnFiles[i]);
             if (latlngFiles[i])   fclose(latlngFiles[i]);
+            if (orbAngFiles[i])   fclose(orbAngFiles[i]);
+            if (gpsFiles[i])   fclose(gpsFiles[i]);
         }
     }
 }

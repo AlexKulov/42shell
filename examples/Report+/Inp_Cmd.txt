@@ -81,3 +81,6 @@ Event Eclipse Exit SC[%ld] Cmd Angles = [%lf %lf %lf] deg, Seq = %ld wrt %c Fram
    # %c is either N or L
 %lf Set SC[%ld] RampCoastGlide wc = %lf Hz, amax = %lf, vmax = %lf
 %lf Spin SC[%ld] about Primary Vector at %lf deg/sec
+# Report+ only
+%lf Point SC[%ld].B[%ld] %s Vector [%lf %lf %lf] at ... set latlng_SC*.42 without POINT_FSW
+%lf Set SC[%ld] PD-koef like oscillatory system ωn = %lf Hz, ζ = %lf ... set PD-koef in POINT_FSW
