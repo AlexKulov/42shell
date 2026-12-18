@@ -5,6 +5,7 @@ extern FILE *FileRead(const char *Path, const char *File);
 extern long FswCmdInterpreter(char CmdLine[512], double *CmdTime);
 extern long FswCmdInterpreter(char CmdLine[512], double *CmdTime);
 extern long CustomCmdInterpreter(char CmdLine[512],double *CmdTime);
+extern long SimCmdInterpreter(char CmdLine[512],double *CmdTime);
 #ifdef _ENABLE_GUI_
 long GuiCmdInterpreter(char CmdLine[512], double *CmdTime);
 #endif

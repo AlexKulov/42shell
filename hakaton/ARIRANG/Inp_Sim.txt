@@ -4,7 +4,7 @@ FAST                            !  Time Mode (FAST, REAL, EXTERNAL, or NOS3)
 2200.0     0.1                  !  Sim Duration, Step Size [sec]
 1.0                            !  File Output Interval [sec]
 0                               !  RNG Seed
-FALSE                            !  Graphics Front End?
+TRUE                            !  Graphics Front End?
 Inp_Cmd.txt                     !  Command Script File Name
 **************************  Reference Orbits  **************************
 3                               !  Number of Reference Orbits
@@ -56,17 +56,17 @@ FALSE                           !  Sun-Earth
 FALSE                           !  Sun-Jupiter
 ************************* Ground Stations ***************************
 21                                           ! Number of Ground Stations
-TRUE  EARTH  -109.0  -27.0  "Pashi"          ! Exists, World, Lng, Lat, Label
-TRUE  EARTH  30.0   60.0   "St. Petersburg" ! Exists, World, Lng, Lat, Label
-TRUE  EARTH  20.0   55.0   "Kaliningrad"    ! Exists, World, Lng, Lat, Label
-TRUE  EARTH  39.0   52.0   "Voronezh"       ! Exists, World, Lng, Lat, Label
-TRUE  EARTH  12.0   48.0   "Munich"         ! Exists, World, Lng, Lat, Label
-TRUE  EARTH  33.0   40.0   "Ankara"         ! Exists, World, Lng, Lat, Label
-TRUE  EARTH  -77.0  39.0   "Washington"     ! Exists, World, Lng, Lat, Label
-TRUE  EARTH  140.0  36.0   "Tokyo"          ! Exists, World, Lng, Lat, Label
-TRUE  EARTH  48.0  -19.0   "Antananarivo"   ! Exists, World, Lng, Lat, Label
-TRUE  EARTH  31.0   50.0   "Kyiv"           ! Exists, World, Lng, Lat, Label
-TRUE  EARTH  31.0   52.0   "Gomel"          ! Exists, World, Lng, Lat, Label
+TRUE  EARTH  -109.0  -27.0  "Pashi"          ! Exists, World, Lng, Lat, Label 0
+TRUE  EARTH  30.0   60.0   "St. Petersburg" ! Exists, World, Lng, Lat, Label 1
+TRUE  EARTH  20.0   55.0   "Kaliningrad"    ! Exists, World, Lng, Lat, Label 2
+TRUE  EARTH  39.0   52.0   "Voronezh"       ! Exists, World, Lng, Lat, Label 3
+TRUE  EARTH  12.0   48.0   "Munich"         ! Exists, World, Lng, Lat, Label 4
+TRUE  EARTH  33.0   40.0   "Ankara"         ! Exists, World, Lng, Lat, Label 5
+TRUE  EARTH  -77.0  39.0   "Washington"     ! Exists, World, Lng, Lat, Label 6
+TRUE  EARTH  140.0  36.0   "Tokyo"          ! Exists, World, Lng, Lat, Label 7
+TRUE  EARTH  48.0  -19.0   "Antananarivo"   ! Exists, World, Lng, Lat, Label 8
+TRUE  EARTH  31.0   50.0   "Kyiv"           ! Exists, World, Lng, Lat, Label 9
+TRUE  EARTH  31.0   52.0   "Gomel"          ! Exists, World, Lng, Lat, Label 10
 TRUE  EARTH  28.0   54.0   "Minsk"          ! Exists, World, Lng, Lat, Label
 TRUE  EARTH  25.0   60.0   "Helsinki"       ! Exists, World, Lng, Lat, Label
 TRUE  EARTH  12.0   42.0   "Rome"           ! Exists, World, Lng, Lat, Label
