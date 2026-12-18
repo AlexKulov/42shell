@@ -36,19 +36,21 @@ static BOOL * isVisibleGoalByScPrev;
 static double * beginVwTime;
 static double * endVwTime;
 
-#define LABLE_SIZE (20)
+#define LABLE_SIZE (32)
 #define DIR_SIZE (1000)
 typedef struct ViewWindows{
     char goalLabel[LABLE_SIZE];
     char scLabel[LABLE_SIZE];
     double begin;
+    uint8_t isBeginEclipse;
     double end;
+    uint8_t isEndEclipse;
     uint8_t cntDir;
     double dirArray[DIR_SIZE][3]; //направление на цель в ОСК
 }ViewWindows;
 static ViewWindows * vw;
 
-#define MAX_VW (20)
+#define MAX_VW (96)
 static uint8_t cntVw = 0;
 static ViewWindows * vwArrayTotal[MAX_VW];
 long * cntOut;
@@ -165,8 +167,10 @@ void calculateViewWindow(void){
                 checkMoreTimeThan(beginVwTime[num], endVwTime[num]);
                 vw[num].cntDir = 0;
                 cntOut[num] = maxCntOut;
+                vw[num].isBeginEclipse = (uint8_t)SC[Isc].Eclipse;
             }
             else if(isVisibleGoalByScPrev[num] == TRUE && isVisibleGoalBySc[num] == FALSE){
+                vw[num].isEndEclipse = (uint8_t)SC[Isc].Eclipse;
                 endVwTime[num] = CivilTime;
                 checkMoreTimeThan(endVwTime[num], beginVwTime[num]);
                 strcpy(vw[num].goalLabel, GroundStation[Ig].Label);
@@ -176,6 +180,10 @@ void calculateViewWindow(void){
                 vwArrayTotal[cntVw] = (ViewWindows *)calloc(1,sizeof(ViewWindows));
                *vwArrayTotal[cntVw] = vw[num];
                 cntVw++;
+                if(cntVw>=MAX_VW){
+                    printf("calculateViewWindow: cntVw>=MAX_VW(%i)\n", MAX_VW);
+                    exit(1);
+                }
             }
             else if(isTargetDirCalculate &&
                     isVisibleGoalByScPrev[num] && isVisibleGoalBySc[num]){
@@ -218,6 +226,8 @@ void outputViewWindow(void){
         cJSON_AddStringToObject(jsonVw, "scLabel"   , vwArrayTotal[i]->scLabel);
         cJSON_AddNumberToObject(jsonVw, "begin"     , vwArrayTotal[i]->begin);
         cJSON_AddNumberToObject(jsonVw, "end"       , vwArrayTotal[i]->end);
+        cJSON_AddNumberToObject(jsonVw, "isBeginEclipse" , vwArrayTotal[i]->isBeginEclipse);
+        cJSON_AddNumberToObject(jsonVw, "isEndEclipse"   , vwArrayTotal[i]->isEndEclipse);
         if(isTargetDirCalculate){
             cJSON_AddNumberToObject(jsonVw, "cntDir", vwArrayTotal[i]->cntDir);
             cJSON * jsonDirArray = cJSON_AddArrayToObject(jsonVw, "dirArray");
@@ -231,6 +241,7 @@ void outputViewWindow(void){
         }
         cJSON_AddItemToArray(jsonVwArray,jsonVw);
     }
+    printf("outputViewWindow: cntVw=%i \n", cntVw);
     outputConsolFile(jsonVwArray,"csgViewWindow");
 }
 #endif
